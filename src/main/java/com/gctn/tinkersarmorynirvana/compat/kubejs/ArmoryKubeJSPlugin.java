@@ -15,7 +15,7 @@ public final class ArmoryKubeJSPlugin implements KubeJSPlugin {
     private static final EventHandler MATERIALS = EVENTS.startup("modifyMaterials", () -> MaterialsEvent.class);
     @Override public void registerEvents(EventGroupRegistry registry) { registry.register(EVENTS); }
     @Override public void afterInit() {
-        // neoforge.mods.toml 将 conarm 排在 tconstruct 后面；复用 KubeJS 的正式插件生命周期，
+        // neoforge.mods.toml 将 conarm 排在 tconsnirvana 后面；复用 KubeJS 的正式插件生命周期，
         // 此时依赖插件已经安装启动注册表中的材料，Java 附属的 common setup 也已执行。
         TinkersArmoryNirvana.armorDefaults();
         TRAITS.post(ScriptType.STARTUP, new TraitsEvent());

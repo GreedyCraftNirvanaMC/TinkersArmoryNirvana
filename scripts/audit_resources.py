@@ -1,4 +1,4 @@
-"""Check converted resources without launching a client. Uses a built dependency's assets."""
+"""Check converted resources without launching a client. Uses the dependency's source assets."""
 from pathlib import Path
 import argparse
 import json
@@ -10,7 +10,7 @@ RES = ROOT / "src/main/resources"
 
 
 def main(tinkers):
-    owners = {"conarm": RES, "tconstruct": tinkers / "src/main/resources"}
+    owners = {"conarm": RES, "tconsnirvana": tinkers / "src/main/resources"}
     failures = []
     # 检查图集中的逻辑 sprite ID，而不只检查 PNG 是否存在；旧版复数路径不会自动拼入新版图集。
     atlas_sprites = set()
@@ -42,7 +42,7 @@ def main(tinkers):
                 namespace, name = value.split(":", 1) if ":" in value else ("minecraft", value)
                 if namespace in owners and not (owners[namespace] / f"assets/{namespace}/textures/{name}.png").is_file():
                     failures.append(f"{path.relative_to(ROOT)}: missing texture {value}")
-                if namespace == "conarm" and value not in atlas_sprites:
+                if namespace in owners and value not in atlas_sprites:
                     failures.append(f"{path.relative_to(ROOT)}: texture is not collected by the blocks atlas: {value}")
             parent = data.get("parent", "")
             if ":" in parent:

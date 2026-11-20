@@ -3,13 +3,14 @@
  * Mantle's section/text elements and TinkersAntique's listing/icon layouts retain their source attribution. */
 package com.gctn.tinkersarmorynirvana.client;
 
-import com.gctn.tconstruct.library.TinkerMaterials;
-import com.gctn.tconstruct.library.materials.Material;
 import com.gctn.tinkersarmorynirvana.ArmoryContent;
 import com.gctn.tinkersarmorynirvana.api.*;
 import com.gctn.tinkersarmorynirvana.armor.*;
 import com.gctn.tinkersarmorynirvana.station.*;
 import com.google.gson.*;
+import com.gctn.tconstruct.library.TinkerMaterials;
+import com.gctn.tconstruct.library.materials.Material;
+import com.gctn.tconstruct.common.soil.SoilModule;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -199,7 +200,7 @@ final class ArmoryBookDocument {
         } else if (page.definition().equals("conarm:extratrait")) {
             String material = exampleMaterial();
             if (material != null) { result.add(List.of(ArmoryContent.PARTS.get("armor_plate").get().create(material))); }
-            for (String color : List.of("green", "blue", "magma")) { result.add(List.of(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("tconstruct:slime_crystal_" + color))))); }
+            for (String color : List.of("green", "blue", "magma")) { result.add(List.of(new ItemStack(SoilModule.CRYSTALS.get(color).get()))); }
             result.add(List.of(new ItemStack(net.minecraft.world.item.Items.GOLD_BLOCK)));
         }
         return result;

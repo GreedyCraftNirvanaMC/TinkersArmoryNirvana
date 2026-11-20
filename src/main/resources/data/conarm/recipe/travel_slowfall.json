@@ -8,19 +8,19 @@
   "key": {
     "s": [
       {
-        "item": "tconstruct:slime_congealed_green"
+        "item": "tconsnirvana:slime_congealed_green"
       },
       {
-        "item": "tconstruct:slime_congealed_blue"
+        "item": "tconsnirvana:slime_congealed_blue"
       },
       {
-        "item": "tconstruct:slime_congealed_purple"
+        "item": "tconsnirvana:slime_congealed_purple"
       },
       {
-        "item": "tconstruct:slime_congealed_magma"
+        "item": "tconsnirvana:slime_congealed_magma"
       },
       {
-        "item": "tconstruct:slime_congealed_blood"
+        "item": "tconsnirvana:slime_congealed_blood"
       }
     ],
     "f": {

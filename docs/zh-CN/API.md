@@ -8,12 +8,12 @@
 
 ```groovy
 dependencies {
-    implementation files('libs/TinkersNirvana-1.21.1-1.0.2.jar')
-    implementation files('libs/TinkersArmoryNirvana-1.21.1-1.0.4.jar')
+    implementation files('libs/TinkersNirvana-1.21.1-1.0.6.jar')
+    implementation files('libs/TinkersArmoryNirvana-1.21.1-1.0.12.jar')
 }
 ```
 
-在附属的 `neoforge.mods.toml` 中分别声明 `tconstruct` 和 `conarm` 必需依赖，`ordering="AFTER"`、`side="BOTH"`，最低版本分别为 `1.21.1-1.0.2` 与 `1.21.1-1.0.4`。完整 TOML 示例见英文参考对应章节。
+在附属的 `neoforge.mods.toml` 中分别声明 `tconsnirvana` 和 `conarm` 必需依赖，`ordering="AFTER"`、`side="BOTH"`，最低版本分别为 `1.21.1-1.0.5` 与 `1.21.1-1.0.12`。完整 TOML 示例见英文参考对应章节。
 
 普通定义注册放进 `FMLCommonSetupEvent.enqueueWork`，在两个依赖完成注册之后执行。KubeJS 的修改事件在之后的插件 `afterInit` 阶段触发，因此整合包可以调整 Java 附属注册的内容。不要从异步线程修改全局定义表。纯 Java 附属不必依赖 KubeJS。
 
@@ -45,7 +45,7 @@ new ArmorMaterialDefinition("exampleaddon:amethyst")
         .install();
 ```
 
-材料先注册到 TinkersNirvana，再安装护甲属性。新增内容使用自己的命名空间。内置材料可使用 `iron` 或 `tconstruct:iron`；物品内保存依赖中的规范 ID。
+材料先注册到 TinkersNirvana，再安装护甲属性。新增内容使用自己的命名空间。内置材料可使用 `iron` 或 `tconsnirvana:iron`；物品内保存依赖中的规范 ID，旧写法 `tconstruct:iron` 仍可解析。
 
 | 接口 | 参数与含义 |
 | --- | --- |
@@ -152,7 +152,7 @@ ArmoryRegistry.registerModifier(new ArmorModifier("exampleaddon:amethyst_guard")
 
 ## 原生部件加工与界面契约
 
-七种既有护甲部件通过依赖的 `AntiqueParts.registerExternal` 接入原生模具目录、选中模具名称、部件加工台与部件箱，未创建第二套物品。材料谓词在加工时读取当前定义，KubeJS 修改后继续生效。自己的附属部件可使用同一接口，提供完整命名空间 ID／属性标识、材料消耗、已有物品供应器、纯材料谓词、独立 ItemStack 工厂和本地化名称。两端在物品注册后统一注册；渲染、浇筑、铸模和组装规则仍由物品所属附属负责。完整示例见依赖的 [EXTERNAL_PARTS.md](https://github.com/GreedyCraftNirvanaMC/TinkersNirvana/blob/codex/armory-parts-api/docs/EXTERNAL_PARTS.md)。
+七种既有护甲部件通过依赖的 `AntiqueParts.registerExternal` 接入原生模具目录、选中模具名称、部件加工台与部件箱，未创建第二套物品。材料谓词在加工时读取当前定义，KubeJS 修改后继续生效。自己的附属部件可使用同一接口，提供完整命名空间 ID／属性标识、材料消耗、已有物品供应器、纯材料谓词、独立 ItemStack 工厂和本地化名称。两端在物品注册后统一注册；渲染、浇筑、铸模和组装规则仍由物品所属附属负责。完整示例见依赖的 [EXTERNAL_PARTS.md](https://github.com/GreedyCraftNirvanaMC/TinkersNirvana/blob/Stable/docs/EXTERNAL_PARTS.md)。
 
 `ArmoryWorkshop.plan(input, level, allowModifiers)` 的布尔参数限制内置强化配方、抛光与刻印，普通装配台传 false；原双参数重载保持允许这些操作。附属规划器仍优先执行，需自行定义其操作的额外进度规则。`rename(input, name)` 可以生成不含其他投入物的纯命名计划。
 

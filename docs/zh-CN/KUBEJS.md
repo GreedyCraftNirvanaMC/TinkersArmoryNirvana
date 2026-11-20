@@ -12,7 +12,7 @@
 | `kubejs/server_scripts/` | 修改原生配方和标签 | `/reload` 或重启 |
 | `kubejs/client_scripts/` | 客户端翻译 | 按 KubeJS 支持方式重载客户端脚本或重启 |
 
-注册顺序为：物品／注册表 → Java common setup → TinkersNirvana 插件定义及修改事件 → `ArmoryEvents.modifyTraits` → `modifyModifiers` → `modifyMaterials`。护甲事件通过 KubeJS 的正式插件 `afterInit` 执行，`conarm` 在依赖之后加载。因此可以先在 `StartupEvents.registry('tconstruct:material', ...)` 创建匠魂材料，之后再添加护甲属性。
+注册顺序为：物品／注册表 → Java common setup → TinkersNirvana 插件定义及修改事件 → `ArmoryEvents.modifyTraits` → `modifyModifiers` → `modifyMaterials`。护甲事件通过 KubeJS 的正式插件 `afterInit` 执行，`conarm` 在依赖之后加载。因此可以先在 `StartupEvents.registry('tconsnirvana:material', ...)` 创建匠魂材料，之后再添加护甲属性。
 
 客户端与服务端必须使用相同的启动定义。只有服务端有配方脚本是可以的，但材料、词条和强化行为需要两端一致，才能正确显示属性、名称和材质。
 
@@ -20,7 +20,7 @@
 
 ```js
 // kubejs/startup_scripts/my_armor.js
-StartupEvents.registry('tconstruct:material', event => {
+StartupEvents.registry('tconsnirvana:material', event => {
   event.create('example:amethyst')
     .color(0xA77CE3)
     .craftable(true)
@@ -50,7 +50,7 @@ ArmoryEvents.modifyMaterials(event => {
 })
 ```
 
-第一段创建真正的匠魂材料，提供颜色、工具属性、原料来源与可加工性；第三段只增加护甲属性，不会凭空创建原料或流体。内置材料允许 `iron` 或 `tconstruct:iron`，自定义材料使用自己的完整命名空间。
+第一段创建真正的匠魂材料，提供颜色、工具属性、原料来源与可加工性；第三段只增加护甲属性，不会凭空创建原料或流体。内置材料允许 `iron` 或 `tconsnirvana:iron`，自定义材料使用自己的完整命名空间。
 
 | 方法 | 参数 |
 | --- | --- |
@@ -184,11 +184,11 @@ ServerEvents.recipes(event => {
 ```js
 ArmoryEvents.modifyMaterials(event => {
   // 仅在已经创建 example:alloy 且基础材料已标记为可浇筑时使用。
-  event.castingFluid('example:alloy', 'tconstruct:cobalt')
+  event.castingFluid('example:alloy', 'tconsnirvana:cobalt')
 })
 ```
 
-此方法关联已存在的流体，不创建材料或流体。流体使用注册 ID，不是流体方块或桶的 ID，例如 `tconstruct:cobalt` 是源流体，而 `tconstruct:molten_cobalt` 是流体方块。基础材料的输入、颜色与可浇筑标记通过 TinkersNirvana 的材料 API 设置。绑定在服务端启动前完成，改动需要重启。
+此方法关联已存在的流体，不创建材料或流体。流体使用注册 ID，不是流体方块或桶的 ID，例如 `tconsnirvana:cobalt` 是源流体，而 `tconsnirvana:molten_cobalt` 是流体方块。基础材料的输入、颜色与可浇筑标记通过 TinkersNirvana 的材料 API 设置。绑定在服务端启动前完成，改动需要重启。
 
 ## 中文翻译与手册
 

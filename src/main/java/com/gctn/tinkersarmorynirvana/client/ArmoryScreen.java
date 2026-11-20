@@ -6,6 +6,7 @@ import com.gctn.tinkersarmorynirvana.ArmoryContent;
 import com.gctn.tinkersarmorynirvana.api.ArmoryRegistry;
 import com.gctn.tinkersarmorynirvana.armor.*;
 import com.gctn.tinkersarmorynirvana.station.*;
+import com.gctn.tconstruct.TinkersNirvana;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.EditBox;
@@ -21,7 +22,7 @@ import java.util.List;
 
 public class ArmoryScreen extends AbstractContainerScreen<ArmoryMenu> {
     private static final ResourceLocation BACKGROUND = ArmoryContent.id("textures/gui/armorforge.png");
-    private static final ResourceLocation ICONS = ResourceLocation.fromNamespaceAndPath("tconstruct", "textures/gui/icons.png");
+    private static final ResourceLocation ICONS = ResourceLocation.fromNamespaceAndPath(TinkersNirvana.MODID, "textures/gui/icons.png");
     private static final ResourceLocation ARMOR_ICONS = ArmoryContent.id("textures/gui/icons.png");
     private final ArmoryInfoPanel armorInfo = new ArmoryInfoPanel(), traitInfo = new ArmoryInfoPanel(), preview = new ArmoryInfoPanel();
     private net.minecraft.client.player.RemotePlayer mannequin;

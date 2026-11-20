@@ -8,9 +8,9 @@
     "conarm:cast_armor_plate",
     "conarm:cast_armor_trim",
     "conarm:cast_polishing_kit",
-    "tconstruct:cast_blank",
-    "tconstruct:cast_ingot",
-    "tconstruct:cast_nugget",
-    "tconstruct:cast_gem"
+    "tconsnirvana:cast_blank",
+    "tconsnirvana:cast_ingot",
+    "tconsnirvana:cast_nugget",
+    "tconsnirvana:cast_gem"
   ]
 }

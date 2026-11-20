@@ -1,5 +1,5 @@
 // Optional example pack. Copy to kubejs/startup_scripts and restart the game.
-StartupEvents.registry('tconstruct:material', event => {
+StartupEvents.registry('tconsnirvana:material', event => {
   event.create('example:amethyst')
     .color(0xA77CE3)
     .craftable(true)

@@ -2,7 +2,7 @@
 
 [Java API](API.md) · [English](../en/EXTENSIONS.md)
 
-要求 TinkersArmoryNirvana **1.21.1-1.0.4+**、TinkersNirvana **1.21.1-1.0.2+**。附属的 `conarm` 依赖最低版本使用 `versionRange="[1.21.1-1.0.4,)"`。接口提供物品持久数据、被动额外强化槽和全局属性计算事件；经验来源、等级曲线、等级上限、奖励、命令、声音与提示均由附属实现。
+与采用 `tconsnirvana` 模组 ID 的匠魂版本搭配时，使用 TinkersArmoryNirvana **1.21.1-1.0.12+**、TinkersNirvana **1.21.1-1.0.5+**。附属的 `conarm` 依赖最低版本使用 `versionRange="[1.21.1-1.0.12,)"`。接口提供物品持久数据、被动额外强化槽和全局属性计算事件；经验来源、等级曲线、等级上限、奖励、命令、声音与提示均由附属实现。
 
 ## 保存数据与强化槽贡献
 

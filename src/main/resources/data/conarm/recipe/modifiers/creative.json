@@ -5,7 +5,7 @@
   "ingredients": [
     {
       "ingredient": {
-        "item": "tconstruct:creative_modifier"
+        "item": "tconsnirvana:creative_modifier"
       },
       "count": 1
     }

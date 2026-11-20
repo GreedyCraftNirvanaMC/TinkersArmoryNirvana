@@ -1,11 +1,11 @@
 {
-  "parent": "tconstruct:block/table",
+  "parent": "tconsnirvana:block/table",
   "textures": {
     "particle": "conarm:blocks/armorstation_top",
     "top": "conarm:blocks/armorstation_top",
-    "side": "tconstruct:block/table_side",
+    "side": "tconsnirvana:block/table_side",
     "bottom": "minecraft:block/oak_planks",
-    "leg": "tconstruct:block/table_side",
+    "leg": "tconsnirvana:block/table_side",
     "leg_bottom": "minecraft:block/oak_planks"
   }
 }

@@ -22,9 +22,9 @@ versionRange="[1.21.1]"
 ordering="NONE"
 side="BOTH"
 [[dependencies.${mod_id}]]
-modId="tconstruct"
+modId="tconsnirvana"
 type="required"
-versionRange="[1.21.1-1.0.2,)"
+versionRange="[1.21.1-1.0.5,)"
 ordering="AFTER"
 side="BOTH"
 [[dependencies.${mod_id}]]

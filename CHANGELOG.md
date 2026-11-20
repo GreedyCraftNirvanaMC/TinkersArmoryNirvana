@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.21.1-1.0.12
+
+- Support TinkersNirvana's `tconsnirvana` mod ID starting with 1.21.1-1.0.5. Update recipes, tags, shared models and GUI textures, and KubeJS examples. Build against 1.21.1-1.0.6 by default.
+- Use the registered TinkersNirvana slime crystals for embossment and its guide illustration.
+
 ## 1.21.1-1.0.11
 
 - Replace the project logo with a pixel-art armor illustration matching the supplied TinkersNirvana logo's blackstone background, gold frame and cyan accents. Limit the packaged image to 512 × 512 pixels; mod-list and README references use the replacement automatically.

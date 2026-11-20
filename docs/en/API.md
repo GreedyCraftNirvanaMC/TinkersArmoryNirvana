@@ -4,28 +4,28 @@
 
 ## Dependencies and lifecycle
 
-Target Java 21, Minecraft 1.21.1, NeoForge 21.1.265+, TinkersNirvana 1.21.1-1.0.2+ and this mod. Add both runtime JARs to your development classpath, and declare required `tconstruct` and `conarm` dependencies in your addon's `neoforge.mods.toml`:
+Target Java 21, Minecraft 1.21.1, NeoForge 21.1.265+, TinkersNirvana 1.21.1-1.0.5+ and this mod. Add both runtime JARs to your development classpath, and declare required `tconsnirvana` and `conarm` dependencies in your addon's `neoforge.mods.toml`:
 
 ```toml
 [[dependencies.exampleaddon]]
-modId = "tconstruct"
+modId = "tconsnirvana"
 type = "required"
-versionRange = "[1.21.1-1.0.2,)"
+versionRange = "[1.21.1-1.0.5,)"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.exampleaddon]]
 modId = "conarm"
 type = "required"
-versionRange = "[1.21.1-1.0.4,)"
+versionRange = "[1.21.1-1.0.12,)"
 ordering = "AFTER"
 side = "BOTH"
 ```
 
 ```groovy
 dependencies {
-    implementation files('libs/TinkersNirvana-1.21.1-1.0.2.jar')
-    implementation files('libs/TinkersArmoryNirvana-1.21.1-1.0.4.jar')
+    implementation files('libs/TinkersNirvana-1.21.1-1.0.6.jar')
+    implementation files('libs/TinkersArmoryNirvana-1.21.1-1.0.12.jar')
 }
 ```
 
@@ -58,7 +58,7 @@ new ArmorMaterialDefinition("exampleaddon:amethyst")
         .install();
 ```
 
-Built-in material IDs may be bare (`iron`) or qualified (`tconstruct:iron`); stored IDs use the dependency's canonical identifier. Third-party IDs should include the addon's namespace. A missing Tinkers material, non-finite stat, invalid multiplier, missing trait or excessive trait level fails registration.
+Built-in material IDs may be bare (`iron`) or qualified (`tconsnirvana:iron`); stored IDs use the dependency's canonical identifier. The legacy `tconstruct:iron` spelling still resolves. Third-party IDs should include the addon's namespace. A missing Tinkers material, non-finite stat, invalid multiplier, missing trait or excessive trait level fails registration.
 
 | Material method | Meaning |
 | --- | --- |
@@ -155,7 +155,7 @@ Translation keys are `trait.<namespace>.<path>.name/.desc`, `modifier.<namespace
 
 The manual loads the original `assets/conarm/book/index.json` and section arrays. Localized pages are at `assets/conarm/book/<language>/<section>/<entry>.json`, with English fallback; labels/flavor text use `<language>/language.lang`, and appearance uses `appearance.json` plus localized overrides. Original page types include `text`, `imageText2`, `armor`, `armormaterial`, `armormodifier` and `armormodifier_polished`. Material pages resolve live armor definitions in native material order; additional modifiers are appended to their corresponding original section. Modifier diagrams use current `conarm:armor_modifier` recipes. Reopen after a reload. Fixed original page templates have bounded text areas: resource-pack authors should keep text within the source layout. Bookmarks use the book item's `CUSTOM_DATA` key `conarm:BookPage`. Mantle's MIT and TinkersAntique's LGPL notices are included. See [UI source mapping](../UI_PORT.md).
 
-Seven existing armor-part items are registered through TinkersNirvana's `AntiqueParts.registerExternal`. This makes native stencil selection, selected-pattern labels, part building and part storage recognize the real armor items. The live material predicate honors later KubeJS edits. No second set of items or automatic native casts is registered. Addon authors with their own parts can use the same [external part API](https://github.com/GreedyCraftNirvanaMC/TinkersNirvana/blob/codex/armory-parts-api/docs/EXTERNAL_PARTS.md), using a namespaced ID/stat, pure material predicate, independent-stack factory and localized name. Register on both physical sides after items exist; the addon remains responsible for its own casting, rendering and armor assembly rules.
+Seven existing armor-part items are registered through TinkersNirvana's `AntiqueParts.registerExternal`. This makes native stencil selection, selected-pattern labels, part building and part storage recognize the real armor items. The live material predicate honors later KubeJS edits. No second set of items or automatic native casts is registered. Addon authors with their own parts can use the same [external part API](https://github.com/GreedyCraftNirvanaMC/TinkersNirvana/blob/Stable/docs/EXTERNAL_PARTS.md), using a namespaced ID/stat, pure material predicate, independent-stack factory and localized name. Register on both physical sides after items exist; the addon remains responsible for its own casting, rendering and armor assembly rules.
 
 For item models, use Minecraft 1.21's `textures/item/` and `textures/block/` directories or explicitly add your sprite sources to `assets/minecraft/atlases/blocks.json`. A model's PNG can exist and still render as missing when the target atlas does not collect it. Direct worn-armor textures and GUI textures are loaded separately and do not need blocks-atlas entries.
 

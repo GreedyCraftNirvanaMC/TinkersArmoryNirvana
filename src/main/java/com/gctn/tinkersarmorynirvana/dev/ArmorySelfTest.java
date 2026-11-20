@@ -168,7 +168,16 @@ public final class ArmorySelfTest {
         finally { buffer.release(); }
         check(com.gctn.tconstruct.smeltery.recipe.SmelteryRecipes.CASTING.stream().anyMatch(recipe -> recipe.output().is(ArmoryContent.PARTS.get("helmet_core").get())), "Armor parts are available through native smeltery casting");
         check(com.gctn.tconstruct.smeltery.recipe.SmelteryRecipes.CASTING.stream().anyMatch(recipe -> recipe.output().is(ArmoryContent.MATERIAL_ITEMS.get("clay_cast_polishing_kit").get())), "Single-use clay casting includes polishing kits");
-        check(ArmoryContent.PARTS.get("helmet_core").get().create("tconstruct:iron").is(ArmoryContent.PARTS.get("helmet_core").get()), "Qualified builtin material identifiers are accepted by the part API");
+        var helmetCore = ArmoryContent.PARTS.get("helmet_core").get();
+        ItemStack part = helmetCore.create("tconsnirvana:iron");
+        check(ItemStack.isSameItemSameComponents(helmetCore.create("tconstruct:iron"), part),
+                "Legacy and current qualified material identifiers produce the same armor part");
+        CompoundTag oldPart = (CompoundTag) part.save(server.registryAccess());
+        CompoundTag components = oldPart.getCompound("components");
+        components.put("tconstruct:tinker_material", components.get("tconsnirvana:tinker_material"));
+        components.remove("tconsnirvana:tinker_material");
+        check(ArmorPartItem.material(ItemStack.parseOptional(server.registryAccess(), oldPart)).equals("iron"),
+                "Armor parts saved with the old Tinkers material component ID still load");
         menuTransaction(fake);
         originalMenuInteractions(fake);
         nativePartBuilder(fake);
@@ -196,7 +205,7 @@ public final class ArmorySelfTest {
         finally { material.color = previous; }
         var input = new SimpleContainer(6); input.setItem(0, ArmorData.create(ArmoryContent.ARMORS.get("helmet").get(), "wood", "iron", "iron"));
         input.setItem(1, ArmoryContent.PARTS.get("armor_plate").get().create("cactus"));
-        String[] ingredients = {"tconstruct:slimecrystal_green", "tconstruct:slimecrystal_blue", "tconstruct:slimecrystal_magma", "minecraft:gold_block"};
+        String[] ingredients = {"tconsnirvana:slimecrystal_green", "tconsnirvana:slimecrystal_blue", "tconsnirvana:slimecrystal_magma", "minecraft:gold_block"};
         for (int i = 0; i < ingredients.length; i++) { input.setItem(i + 2, new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(ingredients[i])))); }
         var emboss = plan(input);
         check(emboss != null && ArmorData.read(emboss.result()).getString("EmbossedMaterial").equals("cactus")

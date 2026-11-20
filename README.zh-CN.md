@@ -2,7 +2,7 @@
 
 <img src="src/main/resources/tinkersarmorynirvana-logo.png" alt="TinkersArmoryNirvana" width="192">
 
-将 **AntiqueArmory / Construct's Armory** 移植至 **Minecraft 1.21.1 + NeoForge 21.1.265+**，依赖 **TinkersNirvana 1.21.1-1.0.2+**。沿用 `conarm` 模组 ID 与内容命名空间，采用 **LGPL-3.0-or-later**。
+将 **AntiqueArmory / Construct's Armory** 移植至 **Minecraft 1.21.1 + NeoForge 21.1.265+**，依赖 **TinkersNirvana 1.21.1-1.0.5+**。沿用 `conarm` 模组 ID 与内容命名空间，采用 **LGPL-3.0-or-later**。
 
 [English](README.md) · [附属开发文档](docs/zh-CN/API.md) · [附属数据与强化槽](docs/zh-CN/EXTENSIONS.md) · [KubeJS 魔改文档](docs/zh-CN/KUBEJS.md) · [配置说明](docs/zh-CN/CONFIGURATION.md) · [材料表](docs/MATERIALS.md) · [验证与手动验收](docs/VERIFICATION.md) · [许可与署名](NOTICE.md)
 
@@ -16,7 +16,9 @@
 
 KubeJS 可选，已针对 `2101.7.2-build.381` 验证。使用时还需安装 KubeJS 声明的依赖，并保持客户端与服务端的启动脚本一致。不装 KubeJS 也可以正常加载本模组。
 
-按照本次移植范围，JEI 暂缓：提供的 TinkersNirvana 尚无 JEI 集成实现。旧版 CraftTweaker／ContentTweaker 能力通过 Java API 和 KubeJS 接口承接。护甲升级由附属通过[扩展接口](docs/zh-CN/EXTENSIONS.md)实现；本体不提供经验获取、等级曲线、升级奖励或升级配置。
+升级已有整合包时，将配方、资源包和 KubeJS 脚本中的匠魂物品、流体、资源和注册表 ID 从 `tconstruct:` 改为 `tconsnirvana:`。原有 `conarm:` ID 继续有效。
+
+TinkersNirvana 1.21.1-1.0.6 提供可选的 JEI 和 Jade 集成。盔甲手册和原生配方可独立使用。旧版 CraftTweaker／ContentTweaker 能力通过 Java API 和 KubeJS 接口承接。护甲升级由附属通过[扩展接口](docs/zh-CN/EXTENSIONS.md)实现；本体不提供经验获取、等级曲线、升级奖励或升级配置。
 
 ## 基本使用
 
@@ -35,11 +37,11 @@ KubeJS 可选，已针对 `2101.7.2-build.381` 验证。使用时还需安装 Ku
 
 ## 构建
 
-先构建包含 `AntiqueParts.registerExternal` 接口的 TinkersNirvana **1.21.1-1.0.2 或更新版本**，接口已提交 [PR #10](https://github.com/GreedyCraftNirvanaMC/TinkersNirvana/pull/10)，尚未合并到 Stable，源码位于 [codex/armory-parts-api 分支](https://github.com/GreedyCraftNirvanaMC/TinkersNirvana/tree/codex/armory-parts-api)。再通过 `tinkersNirvanaJar` 指定依赖 JAR。默认查找相邻项目下的 `build/libs/TinkersNirvana-1.21.1-1.0.2.jar`。
+先构建 TinkersNirvana。本项目默认查找相邻项目下的 `build/libs/TinkersNirvana-1.21.1-1.0.6.jar`。在独立 Git worktree 中构建，或依赖 JAR 位于其他目录时，通过 `tinkersNirvanaJar` 指定路径。
 
 ```powershell
 $env:JAVA_HOME = 'C:\你的\JDK21\目录'
-.\gradlew.bat build '-PtinkersNirvanaJar=C:/实际路径/TinkersNirvana-1.21.1-1.0.2.jar'
+.\gradlew.bat build '-PtinkersNirvanaJar=C:/实际路径/TinkersNirvana-1.21.1-1.0.6.jar'
 ```
 
 产物位于 `build/libs/`，包含运行 JAR 与源码 JAR。`-PwithKubeJS` 可以在开发运行配置中加载 KubeJS。仓库不提交依赖二进制或游戏测试世界。完整开发约定与魔改示例见上方文档；原版界面类与新版实现的对应关系见 [UI 源码映射](docs/UI_PORT.md)。

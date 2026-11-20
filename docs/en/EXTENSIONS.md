@@ -2,7 +2,7 @@
 
 [Java API](API.md) · [简体中文](../zh-CN/EXTENSIONS.md)
 
-Requires TinkersArmoryNirvana 1.21.1-1.0.4+ and TinkersNirvana 1.21.1-1.0.2+. Declare `conarm` with `versionRange="[1.21.1-1.0.4,)"`. This API supplies item-owned state, passive extra modifier slots and a global stat calculation event. It supplies no progression algorithm, experience trigger, level limit, reward schedule, leveling command, sound or tooltip. The addon owns those features.
+For the `tconsnirvana` releases, use TinkersArmoryNirvana 1.21.1-1.0.12+ and TinkersNirvana 1.21.1-1.0.5+. Declare `conarm` with `versionRange="[1.21.1-1.0.12,)"`. This API supplies item-owned state, passive extra modifier slots and a global stat calculation event. It supplies no progression algorithm, experience trigger, level limit, reward schedule, leveling command, sound or tooltip. The addon owns those features.
 
 ## Persist state and slot contributions
 

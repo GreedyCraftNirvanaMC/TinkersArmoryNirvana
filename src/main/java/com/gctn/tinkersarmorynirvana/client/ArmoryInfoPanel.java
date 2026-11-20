@@ -2,6 +2,7 @@
  * Ports the original GuiInfoPanel border, caption, text spacing and scrollbar from TinkersAntique (LGPL-3.0-only). */
 package com.gctn.tinkersarmorynirvana.client;
 
+import com.gctn.tconstruct.TinkersNirvana;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -11,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class ArmoryInfoPanel {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("tconstruct", "textures/gui/panel.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(TinkersNirvana.MODID, "textures/gui/panel.png");
     record Row(Component text, Component tooltip) { Row(Component text) { this(text, null); } }
     private record Line(FormattedCharSequence text, Component tooltip) {}
     private final List<Line> lines = new ArrayList<>();

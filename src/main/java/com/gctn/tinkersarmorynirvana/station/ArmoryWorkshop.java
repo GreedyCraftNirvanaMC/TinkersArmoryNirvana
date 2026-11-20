@@ -4,6 +4,7 @@ package com.gctn.tinkersarmorynirvana.station;
 import com.gctn.tinkersarmorynirvana.ArmoryContent;
 import com.gctn.tinkersarmorynirvana.api.*;
 import com.gctn.tinkersarmorynirvana.armor.*;
+import com.gctn.tconstruct.common.soil.SoilModule;
 import com.gctn.tconstruct.library.TinkerMaterials;
 import com.gctn.tconstruct.library.materials.MaterialInputs;
 import net.minecraft.nbt.CompoundTag;
@@ -237,8 +238,10 @@ public final class ArmoryWorkshop {
 
     private static Plan emboss(Container input) {
         if (!(input.getItem(1).getItem() instanceof ArmorPartItem part) || input.getItem(2).isEmpty()) { return null; }
-        String[] extras = {"tconstruct:slimecrystal_green", "tconstruct:slimecrystal_blue", "tconstruct:slimecrystal_magma", "minecraft:gold_block"};
-        for (int i = 0; i < 4; i++) { if (!input.getItem(i + 2).is(BuiltinItems.get(extras[i]))) { return null; } }
+        if (!input.getItem(2).is(SoilModule.CRYSTALS.get("green").get())
+                || !input.getItem(3).is(SoilModule.CRYSTALS.get("blue").get())
+                || !input.getItem(4).is(SoilModule.CRYSTALS.get("magma").get())
+                || !input.getItem(5).is(Items.GOLD_BLOCK)) { return null; }
         int index = part.part.equals("armor_plate") ? 1 : part.part.equals("armor_trim") ? 2 : part.part.endsWith("_core") ? 0 : -1;
         if (index == 0) {
             String required = switch (((ModularArmorItem) input.getItem(0).getItem()).getEquipmentSlot()) {
@@ -255,9 +258,5 @@ public final class ArmoryWorkshop {
         tag.put("EmbossedTraits", traits); tag.putString("EmbossedMaterial", material.id); ArmorData.write(result, tag);
         if (ArmorData.usedSlots(result) > ArmorData.stats(result).modifiers) { return null; }
         ArmorData.rebuild(result); return plan(input, result, new int[]{1, 1, 1, 1, 1, 1}, List.of());
-    }
-
-    private static final class BuiltinItems {
-        static net.minecraft.world.item.Item get(String id) { return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(id)); }
     }
 }

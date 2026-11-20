@@ -3,6 +3,8 @@
 package com.gctn.tinkersarmorynirvana.armor;
 
 import com.gctn.tinkersarmorynirvana.api.*;
+import com.gctn.tconstruct.common.slime.SlimeMobModule;
+import com.gctn.tconstruct.tools.ToolSupplies;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
@@ -10,13 +12,12 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import java.util.List;
 
@@ -120,13 +121,12 @@ public final class BuiltinTraits {
             }
         });
         trait("baconlicious").on("afterDamage", ctx -> {
-            if (chance(ctx, .025F)) { ctx.wearer.spawnAtLocation(item("tconstruct:bacon")); }
+            if (chance(ctx, .025F)) { ctx.wearer.spawnAtLocation(ToolSupplies.item("bacon")); }
         });
         for (String color : List.of("green", "blue")) {
             trait("slimey_" + color).on("afterDamage", ctx -> {
                 if (!chance(ctx, .01F)) { return; }
-                EntityType<?> type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(
-                        net.minecraft.resources.ResourceLocation.parse(color.equals("blue") ? "tconstruct:blueslime" : "minecraft:slime"));
+                EntityType<?> type = color.equals("blue") ? SlimeMobModule.BLUE.get() : EntityType.SLIME;
                 if (type.create(ctx.wearer.level()) instanceof Slime slime) {
                     slime.setSize(1, true); slime.moveTo(ctx.wearer.getX() + .5, ctx.wearer.getY(), ctx.wearer.getZ() + .5);
                     ctx.wearer.level().addFreshEntity(slime);
@@ -227,9 +227,5 @@ public final class BuiltinTraits {
         String prefix = ctx.id.substring(ctx.id.indexOf(':') + 1) + "/" + slot.getName();
         GameplayEvents.attribute(ctx.wearer, net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, prefix + "/armor", active ? new int[]{2, 3, 4, 2}[slot.getIndex()] : 0);
         GameplayEvents.attribute(ctx.wearer, net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS, prefix + "/toughness", active ? 2 : 0);
-    }
-    static ItemStack item(String id) {
-        var key = net.minecraft.resources.ResourceLocation.parse(id);
-        return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(key));
     }
 }

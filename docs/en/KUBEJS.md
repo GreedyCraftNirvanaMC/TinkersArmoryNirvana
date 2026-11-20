@@ -17,7 +17,7 @@ Startup order is: item/registry registration → Java common setup → TinkersNi
 ## Add a material
 
 ```js
-StartupEvents.registry('tconstruct:material', event => {
+StartupEvents.registry('tconsnirvana:material', event => {
   event.create('example:amethyst')
     .color(0xA77CE3).craftable(true)
     .head(600, 6, 5, 2).handle(1.05, 50).extra(75)
@@ -42,7 +42,7 @@ ArmoryEvents.modifyMaterials(event => {
 })
 ```
 
-`core`, `plates`, `trim`, `trait`, `clearTraits` and validation match the Java API. An armor definition supplies no input items by itself; those belong to TinkersNirvana. Craftable materials can use armor patterns at the Armor Station. Castable materials use smeltery casting. Builtin material IDs accept `iron` or `tconstruct:iron`; use a namespace for custom materials.
+`core`, `plates`, `trim`, `trait`, `clearTraits` and validation match the Java API. An armor definition supplies no input items by itself; those belong to TinkersNirvana. Craftable materials can use armor patterns at the Armor Station. Castable materials use smeltery casting. Builtin material IDs accept `iron` or `tconsnirvana:iron`; use a namespace for custom materials.
 
 ## Edit and remove definitions
 
@@ -121,7 +121,7 @@ Builtin IDs are `conarm:modifiers/<name>`, including `diamond`, `emerald`, `rein
 ```js
 ArmoryEvents.modifyMaterials(event => {
   // The underlying material must also be castable. This binds an existing source fluid.
-  event.castingFluid('example:alloy', 'tconstruct:cobalt')
+  event.castingFluid('example:alloy', 'tconsnirvana:cobalt')
 })
 
 ClientEvents.lang('zh_cn', event => {
@@ -132,7 +132,7 @@ ClientEvents.lang('zh_cn', event => {
 })
 ```
 
-Use the casting example only after creating `example:alloy`; it does not register a material or fluid. Casting bindings need a restart. The fluid's registry ID is used, not a bucket/block ID (`tconstruct:cobalt` is the source fluid; `tconstruct:molten_cobalt` is its block).
+Use the casting example only after creating `example:alloy`; it does not register a material or fluid. Casting bindings need a restart. The fluid's registry ID is used, not a bucket/block ID (`tconsnirvana:cobalt` is the source fluid; `tconsnirvana:molten_cobalt` is its block).
 
 Names and descriptions use `trait.<namespace>.<path>.name/.desc` and `modifier.<namespace>.<path>.name/.desc`. Material names/colors are supplied by the base Tinkers material. The book reads current definitions automatically.
 

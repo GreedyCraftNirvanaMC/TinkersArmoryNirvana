@@ -2,7 +2,7 @@
 
 <img src="src/main/resources/tinkersarmorynirvana-logo.png" alt="TinkersArmoryNirvana" width="192">
 
-An LGPL-3.0-or-later port of **AntiqueArmory / Construct's Armory** for **Minecraft 1.21.1**, **NeoForge 21.1.265+** and **TinkersNirvana 1.21.1-1.0.2+**. The mod ID and content namespace are `conarm`.
+An LGPL-3.0-or-later port of **AntiqueArmory / Construct's Armory** for **Minecraft 1.21.1**, **NeoForge 21.1.265+** and **TinkersNirvana 1.21.1-1.0.5+**. The mod ID and content namespace are `conarm`.
 
 [简体中文](README.zh-CN.md) · [Developer API](docs/en/API.md) · [Addon state and slots](docs/en/EXTENSIONS.md) · [KubeJS](docs/en/KUBEJS.md) · [Configuration](docs/en/CONFIGURATION.md) · [Material table](docs/MATERIALS.md) · [Verification](docs/VERIFICATION.md) · [License and credits](NOTICE.md)
 
@@ -14,7 +14,9 @@ Install Java 21, Minecraft 1.21.1 and NeoForge 21.1.265 or newer within the 21.1
 
 KubeJS is optional. The integration is verified against `kubejs-neoforge:2101.7.2-build.381` and its declared dependencies. Install matching startup scripts on both the client and server. The mod also loads without KubeJS.
 
-JEI integration is deferred: the supplied TinkersNirvana port has no implemented JEI integration. The manual and native recipes remain available. Legacy CraftTweaker/ContentTweaker scripting is replaced by the Java and KubeJS APIs described below. Armor progression is provided by addons through the [extension API](docs/en/EXTENSIONS.md). This mod supplies no experience gain, level curve, level rewards or leveling configuration.
+For existing packs, update TinkersNirvana item, fluid and resource references and KubeJS registry IDs from `tconstruct:` to `tconsnirvana:`. The `conarm:` IDs remain valid.
+
+TinkersNirvana 1.21.1-1.0.6 includes optional JEI and Jade integrations. The Armory manual and native recipes are available independently. Legacy CraftTweaker/ContentTweaker scripting is replaced by the Java and KubeJS APIs described below. Armor progression is provided by addons through the [extension API](docs/en/EXTENSIONS.md). This mod supplies no experience gain, level curve, level rewards or leveling configuration.
 
 ## Playing
 
@@ -35,11 +37,11 @@ Saved legacy `conarm:pattern` items remain recognized; right-click converts one 
 
 ## Building
 
-Build TinkersNirvana **1.21.1-1.0.2 or newer with `AntiqueParts.registerExternal`** first. The required API changes are in [PR #10](https://github.com/GreedyCraftNirvanaMC/TinkersNirvana/pull/10), pending merge to Stable, and available on [codex/armory-parts-api](https://github.com/GreedyCraftNirvanaMC/TinkersNirvana/tree/codex/armory-parts-api). Point this project's `tinkersNirvanaJar` Gradle property at the resulting JAR; the default is the sibling project's `build/libs/TinkersNirvana-1.21.1-1.0.2.jar`.
+Build TinkersNirvana first. This project defaults to the sibling project's `build/libs/TinkersNirvana-1.21.1-1.0.6.jar`. Set the `tinkersNirvanaJar` Gradle property when the JAR is elsewhere, including when building from a separate Git worktree.
 
 ```powershell
 $env:JAVA_HOME = 'C:\path\to\jdk-21'
-.\gradlew.bat build '-PtinkersNirvanaJar=C:/path/to/TinkersNirvana-1.21.1-1.0.2.jar'
+.\gradlew.bat build '-PtinkersNirvanaJar=C:/path/to/TinkersNirvana-1.21.1-1.0.6.jar'
 ```
 
 On Linux/macOS use `./gradlew` instead of `gradlew.bat`. No dependency JARs are committed. Gradle resolves NeoForge, mappings and the optional KubeJS compile API. Generated game assets and local game worlds are excluded from version control.

@@ -44,7 +44,7 @@ def convert_ingredient(value):
         "ingotAlubrass": {"tag": "c:ingots/alubrass"}, "ingotAluminum": {"tag": "c:ingots/aluminum"},
         "wool": {"tag": "minecraft:wool"}, "lilypad": {"item": "minecraft:lily_pad"},
         "feather": {"tag": "c:feathers"}, "dustGlowstone": {"tag": "c:dusts/glowstone"},
-        "blockSlimeCongealed": [{"item": "tconstruct:slime_congealed_" + color} for color in ["green", "blue", "purple", "magma", "blood"]],
+        "blockSlimeCongealed": [{"item": "tconsnirvana:slime_congealed_" + color} for color in ["green", "blue", "purple", "magma", "blood"]],
     }
     if value.get("type") == "forge:ore_dict":
         return ores[value["ore"]]
@@ -84,7 +84,7 @@ def main(legacy):
             write(f"assets/conarm/models/item/{part}_{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"conarm:items/parts/{part}_{name}"}})
         for cast in ["cast", "clay_cast"]:
             write(f"assets/conarm/models/item/{cast}_{part}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"conarm:items/parts/{part}"}})
-    write("assets/conarm/models/item/pattern.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "tconstruct:item/toolsupplies/pattern"}})
+    write("assets/conarm/models/item/pattern.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "tconsnirvana:item/toolsupplies/pattern"}})
     for armor in ARMOR:
         write(f"assets/conarm/models/item/{armor}.json", {"parent": "minecraft:item/generated", "textures": {
             "layer0": f"conarm:items/{armor}/core", "layer1": f"conarm:items/{armor}/plate", "layer2": f"conarm:items/{armor}/trim"}})
@@ -104,7 +104,7 @@ def main(legacy):
         model = json.loads((source / f"models/block/{name}.json").read_text(encoding="utf-8"))
         if name == "armorstation":
             # 木台保留原有匠魂桌面与桌腿，不复用更薄的金属锻造台网格。
-            model["textures"].update({"side": "tconstruct:block/table_side", "leg": "tconstruct:block/table_side",
+            model["textures"].update({"side": "tconsnirvana:block/table_side", "leg": "tconsnirvana:block/table_side",
                                       "bottom": "minecraft:block/oak_planks", "legBottom": "minecraft:block/oak_planks"})
             # 新依赖将桌腿底部纹理变量改成了 snake_case；父模型中的 #leg_bottom 必须实际绑定。
             model["textures"]["leg_bottom"] = model["textures"].pop("legBottom")
@@ -126,7 +126,7 @@ def main(legacy):
     write("data/minecraft/tags/block/mineable/axe.json", {"replace": False, "values": ["conarm:armorstation"]})
     write("data/minecraft/tags/block/mineable/pickaxe.json", {"replace": False, "values": ["conarm:armorforge", "conarm:soft_obsidian"]})
     write("data/conarm/tags/item/casts.json", {"replace": False, "values": [f"conarm:cast_{part}" for part in PARTS] +
-          ["tconstruct:cast_blank", "tconstruct:cast_ingot", "tconstruct:cast_nugget", "tconstruct:cast_gem"]})
+          ["tconsnirvana:cast_blank", "tconsnirvana:cast_ingot", "tconsnirvana:cast_nugget", "tconsnirvana:cast_gem"]})
     for recipe in (source / "recipes").glob("*.json"):
         if recipe.name.startswith("_"):
             continue
@@ -140,15 +140,15 @@ def main(legacy):
         write("data/conarm/recipe/" + recipe.name, data)
     for metal in ["iron", "gold", "copper", "cobalt", "ardite", "manyullyn", "bronze", "steel", "aluminum", "lead", "silver", "electrum"]:
         write(f"data/conarm/recipe/armorforge_{metal}.json", {"type": "minecraft:crafting_shaped", "pattern": ["BBB", "MTM", "M M"],
-              "key": {"B": {"item": "tconstruct:seared_bricks"}, "M": {"tag": f"c:storage_blocks/{metal}"}, "T": {"item": "conarm:armorstation"}}, "result": {"id": "conarm:armorforge"}})
+              "key": {"B": {"item": "tconsnirvana:seared_bricks"}, "M": {"tag": f"c:storage_blocks/{metal}"}, "T": {"item": "conarm:armorstation"}}, "result": {"id": "conarm:armorforge"}})
     write("data/conarm/recipe/kit_repair.json", {"type": "conarm:kit_repair", "category": "equipment"})
-    single = {"diamond": "minecraft:diamond", "emerald": "minecraft:emerald", "soulbound": "minecraft:nether_star", "reinforced": "tconstruct:reinforcement",
-              "parasitic": "tconstruct:necrotic_bone", "mending": "tconstruct:mending_moss", "concealed": "conarm:invisible_ink", "sticky": "minecraft:cobweb",
+    single = {"diamond": "minecraft:diamond", "emerald": "minecraft:emerald", "soulbound": "minecraft:nether_star", "reinforced": "tconsnirvana:reinforcement",
+              "parasitic": "tconsnirvana:necrotic_bone", "mending": "tconsnirvana:mending_moss", "concealed": "conarm:invisible_ink", "sticky": "minecraft:cobweb",
               "resistant": "conarm:resist_mat", "fire_resistant": "conarm:resist_mat_fire", "blast_resistant": "conarm:resist_mat_blast", "projectile_resistant": "conarm:resist_mat_proj",
               "powerful": "conarm:gauntlet_mat_attack", "dexterous": "conarm:gauntlet_mat_speed", "telekinetic": "conarm:gauntlet_mat_reach", "frostwalker": "conarm:frosty_soles",
               "travel_belt": "conarm:travel_belt", "potion_belt": "conarm:travel_potion", "travel_sack": "conarm:travel_sack", "travel_goggles": "conarm:travel_goggles",
               "night_vision": "conarm:travel_night", "soul_sight": "conarm:travel_soul", "travel_sneak": "conarm:travel_sneak", "travel_slowfall": "conarm:travel_slowfall",
-              "creative": "tconstruct:creative_modifier", "endearment": "minecraft:dragon_head", "incognito": "minecraft:wet_sponge"}
+              "creative": "tconsnirvana:creative_modifier", "endearment": "minecraft:dragon_head", "incognito": "minecraft:wet_sponge"}
     for modifier, item in single.items():
         modifier_recipe(modifier, "extramodifier" if modifier == "endearment" else modifier, [(item, 1)])
     modifier_recipe("speedy", "speedy", [("minecraft:redstone", 1)])
@@ -172,7 +172,6 @@ def main(legacy):
 
 
 def generate_languages(source):
-    dependency = source.parents[5] / "NeoForge/TinkersNirvana-1.21.1/src/main/resources/assets/tconstruct/lang"
     traits = set(re.findall(r'trait\("([a-z_]+)"\)', (ROOT / "src/main/java/com/gctn/tinkersarmorynirvana/armor/BuiltinTraits.java").read_text(encoding="utf-8")))
     traits.update(["slimey_green", "slimey_blue"])
     modifiers = set(re.findall(r'modifier\("([a-z_]+)"\)', (ROOT / "src/main/java/com/gctn/tinkersarmorynirvana/armor/BuiltinModifiers.java").read_text(encoding="utf-8")))
