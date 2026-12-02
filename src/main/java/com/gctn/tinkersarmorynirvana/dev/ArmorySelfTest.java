@@ -5,6 +5,9 @@ import com.gctn.tinkersarmorynirvana.*;
 import com.gctn.tinkersarmorynirvana.api.*;
 import com.gctn.tinkersarmorynirvana.armor.*;
 import com.gctn.tinkersarmorynirvana.station.*;
+import com.gctn.tconstruct.smeltery.SmelteryFluids;
+import com.gctn.tconstruct.smeltery.recipe.SmelteryRecipes;
+import com.gctn.tconstruct.smeltery.recipe.SmelteryRecipes.CastingOption;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -15,6 +18,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.fml.ModList;
 import java.util.List;
 
 /** Opt-in development checks for transaction and serialization risks; never run during ordinary gameplay. */
@@ -36,7 +40,9 @@ public final class ArmorySelfTest {
             java.nio.file.Path path = java.nio.file.Path.of(System.getProperty("conarm.selftestReport", "armory-selftest.md"));
             java.nio.file.Files.deleteIfExists(path);
             suite.execute();
-            String report = "# Armory server verification\n\nMinecraft 1.21.1 / NeoForge 21.1.265\n\n" + String.join("\n", suite.checks.stream().map(check -> "- PASS: " + check).toList()) + "\n";
+            var neoForgeVersion = ModList.get().getModContainerById("neoforge").orElseThrow().getModInfo().getVersion();
+            String report = "# Armory server verification\n\nMinecraft 1.21.1 / NeoForge " + neoForgeVersion + "\n\n"
+                    + String.join("\n", suite.checks.stream().map(check -> "- PASS: " + check).toList()) + "\n";
             java.nio.file.Files.createDirectories(path.toAbsolutePath().getParent()); java.nio.file.Files.writeString(path, report);
             java.nio.file.Files.writeString(path.toAbsolutePath().resolveSibling("armory-item-registry.json"),
                     new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(net.minecraft.core.registries.BuiltInRegistries.ITEM.keySet().stream().map(Object::toString).sorted().toList()));
@@ -166,10 +172,9 @@ public final class ArmorySelfTest {
         RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), server.registryAccess());
         try { ItemStack.STREAM_CODEC.encode(buffer, chest); ItemStack decoded = ItemStack.STREAM_CODEC.decode(buffer); check(ItemStack.isSameItemSameComponents(chest, decoded), "Network serialization preserves armor data components"); }
         finally { buffer.release(); }
-        check(com.gctn.tconstruct.smeltery.recipe.SmelteryRecipes.CASTING.stream().anyMatch(recipe -> recipe.output().is(ArmoryContent.PARTS.get("helmet_core").get())), "Armor parts are available through native smeltery casting");
-        check(com.gctn.tconstruct.smeltery.recipe.SmelteryRecipes.CASTING.stream().anyMatch(recipe -> recipe.output().is(ArmoryContent.MATERIAL_ITEMS.get("clay_cast_polishing_kit").get())), "Single-use clay casting includes polishing kits");
         var helmetCore = ArmoryContent.PARTS.get("helmet_core").get();
         ItemStack part = helmetCore.create("tconsnirvana:iron");
+        nativeCasting(helmetCore, part);
         check(ItemStack.isSameItemSameComponents(helmetCore.create("tconstruct:iron"), part),
                 "Legacy and current qualified material identifiers produce the same armor part");
         CompoundTag oldPart = (CompoundTag) part.save(server.registryAccess());
@@ -181,6 +186,29 @@ public final class ArmorySelfTest {
         menuTransaction(fake);
         originalMenuInteractions(fake);
         nativePartBuilder(fake);
+    }
+
+    private void nativeCasting(ArmorPartItem helmetCore, ItemStack ironHelmetCore) {
+        var kit = ArmoryContent.PARTS.get("polishing_kit").get();
+        ItemStack ironKit = kit.create("iron");
+        var iron = SmelteryFluids.get("iron");
+        var clay = SmelteryFluids.get("clay");
+        ItemStack clayMold = new ItemStack(ArmoryContent.MATERIAL_ITEMS.get("clay_cast_polishing_kit").get());
+        ItemStack metalMold = new ItemStack(ArmoryContent.MATERIAL_ITEMS.get("cast_helmet_core").get());
+        var makeMold = SmelteryRecipes.findCasting(false, ironKit, clay, 1, option -> true);
+        check(makeMold != null && makeMold.switchOutputs() && ItemStack.matches(makeMold.output(), clayMold),
+                "Native casting can make a clay polishing-kit mold");
+        var useMold = SmelteryRecipes.findCasting(false, clayMold, iron, 1, option -> true);
+        check(useMold != null && useMold.consumeCast() && ItemStack.matches(useMold.output(), ironKit),
+                "Native casting consumes the clay mold and produces the correct material part");
+        check(SmelteryRecipes.findCasting(false, ironKit, clay, 1, option -> option != CastingOption.CLAY_CASTS) == null
+                        && SmelteryRecipes.findCasting(false, clayMold, iron, 1, option -> option != CastingOption.CLAY_CASTS) == null,
+                "Server recipe options disable both making and using clay molds");
+        var taggedIron = SmelteryFluids.ENTRIES.get("iron").flowing.get();
+        var fromTag = SmelteryRecipes.findCasting(false, metalMold, taggedIron, 1, option -> option != CastingOption.CLAY_CASTS);
+        check(fromTag != null && fromTag.fluid() == taggedIron && fromTag.amount() == helmetCore.cost * 144
+                        && !fromTag.consumeCast() && ItemStack.matches(fromTag.output(), ironHelmetCore),
+                "Reusable armor molds accept tagged molten fluid at the original cost with clay casting disabled");
     }
 
     private void traitColors() {

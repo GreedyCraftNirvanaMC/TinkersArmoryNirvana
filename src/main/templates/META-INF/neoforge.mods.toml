@@ -12,7 +12,7 @@ description="Construct's Armory / AntiqueArmory port for TinkersNirvana on Minec
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
-versionRange="[21.1.265,)"
+versionRange="[${neo_version},)"
 ordering="NONE"
 side="BOTH"
 [[dependencies.${mod_id}]]
@@ -24,7 +24,7 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="tconsnirvana"
 type="required"
-versionRange="[1.21.1-1.0.5,)"
+versionRange="[1.21.1-1.0.8,)"
 ordering="AFTER"
 side="BOTH"
 [[dependencies.${mod_id}]]

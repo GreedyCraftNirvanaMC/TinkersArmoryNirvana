@@ -4,16 +4,16 @@
 
 ## 开发依赖与注册时机
 
-使用 Java 21、Minecraft 1.21.1、NeoForge 21.1.265 或以上的 21.1 版本。开发环境同时引用 TinkersNirvana 与本模组 JAR：
+使用 Java 21、Minecraft 1.21.1、NeoForge 21.1.268 或以上的 21.1 版本。开发环境同时引用 TinkersNirvana 与本模组 JAR：
 
 ```groovy
 dependencies {
-    implementation files('libs/TinkersNirvana-1.21.1-1.0.6.jar')
-    implementation files('libs/TinkersArmoryNirvana-1.21.1-1.0.12.jar')
+    implementation files('libs/TinkersNirvana-1.21.1-1.0.8.jar')
+    implementation files('libs/TinkersArmoryNirvana-1.21.1-1.0.13.jar')
 }
 ```
 
-在附属的 `neoforge.mods.toml` 中分别声明 `tconsnirvana` 和 `conarm` 必需依赖，`ordering="AFTER"`、`side="BOTH"`，最低版本分别为 `1.21.1-1.0.5` 与 `1.21.1-1.0.12`。完整 TOML 示例见英文参考对应章节。
+在附属的 `neoforge.mods.toml` 中分别声明 `tconsnirvana` 和 `conarm` 必需依赖，`ordering="AFTER"`、`side="BOTH"`，最低版本分别为 `1.21.1-1.0.8` 与 `1.21.1-1.0.12`。完整 TOML 示例见英文参考对应章节。
 
 普通定义注册放进 `FMLCommonSetupEvent.enqueueWork`，在两个依赖完成注册之后执行。KubeJS 的修改事件在之后的插件 `afterInit` 阶段触发，因此整合包可以调整 Java 附属注册的内容。不要从异步线程修改全局定义表。纯 Java 附属不必依赖 KubeJS。
 

@@ -4,13 +4,13 @@
 
 ## Dependencies and lifecycle
 
-Target Java 21, Minecraft 1.21.1, NeoForge 21.1.265+, TinkersNirvana 1.21.1-1.0.5+ and this mod. Add both runtime JARs to your development classpath, and declare required `tconsnirvana` and `conarm` dependencies in your addon's `neoforge.mods.toml`:
+Target Java 21, Minecraft 1.21.1, NeoForge 21.1.268+, TinkersNirvana 1.21.1-1.0.8+ and this mod. Add both runtime JARs to your development classpath, and declare required `tconsnirvana` and `conarm` dependencies in your addon's `neoforge.mods.toml`:
 
 ```toml
 [[dependencies.exampleaddon]]
 modId = "tconsnirvana"
 type = "required"
-versionRange = "[1.21.1-1.0.5,)"
+versionRange = "[1.21.1-1.0.8,)"
 ordering = "AFTER"
 side = "BOTH"
 
@@ -24,8 +24,8 @@ side = "BOTH"
 
 ```groovy
 dependencies {
-    implementation files('libs/TinkersNirvana-1.21.1-1.0.6.jar')
-    implementation files('libs/TinkersArmoryNirvana-1.21.1-1.0.12.jar')
+    implementation files('libs/TinkersNirvana-1.21.1-1.0.8.jar')
+    implementation files('libs/TinkersArmoryNirvana-1.21.1-1.0.13.jar')
 }
 ```
 

@@ -24,6 +24,10 @@ public final class ArmoryClient {
         event.register(ArmoryContent.STATION_MENU.get(), ArmoryScreen::new); event.register(ArmoryContent.ACCESSORY_MENU.get(), AccessoryScreen::new);
     }
     @SubscribeEvent public static void keys(RegisterKeyMappingsEvent event) { event.register(HELMET); event.register(CHEST); event.register(LEGS); }
+    @SubscribeEvent public static void login(ClientPlayerNetworkEvent.LoggingIn event) {
+        // 此时 KubeJS 已应用启动脚本，JEI 还未收到服务器的配方。
+        ArmoryCasting.install();
+    }
     @SubscribeEvent public static void previewName(RenderNameTagEvent event) {
         // 预览复用玩家皮肤，但它不是世界中的玩家；禁止名字与计分板文字进入预览视口。
         if (event.getEntity() instanceof ArmoryScreen.PreviewPlayer) { event.setCanRender(net.neoforged.neoforge.common.util.TriState.FALSE); }

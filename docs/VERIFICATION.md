@@ -1,8 +1,20 @@
 # Verification / 验证说明
 
-The runtime targets Java 21, Minecraft 1.21.1 and NeoForge 21.1.265. The current build uses the locally built `TinkersNirvana-1.21.1-1.0.6.jar`. The 1.0.9 results below used 1.0.2. Client visual/interaction acceptance is intentionally left to the user, as requested. A dedicated-server check does not establish how the real client looks, sounds or responds to input.
+The current build targets Java 21, Minecraft 1.21.1, NeoForge 21.1.268 and TinkersNirvana 1.21.1-1.0.8. The recorded results below identify the dependency versions used for earlier builds.
 
 The 1.21.1-1.0.9 update adds source-material colors to trait displays and saves new embossment provenance. The source-compatible book chapter hover implementation remains as in TinkersNirvana. Client colors and hover appearance remain pending manual acceptance.
+
+## Recorded results — 1.21.1-1.0.13, 2026-12-02
+
+| Check | Result |
+| --- | --- |
+| Gradle build and packaged NeoForge dependency metadata | Passed with NeoForge 21.1.268 and TinkersNirvana 1.21.1-1.0.8 |
+| Dedicated server without KubeJS | 372 assertions passed |
+| Dedicated server with KubeJS build.381 | 388 assertions passed. Startup and server scripts reported zero errors and warnings. |
+| Static resource audit | 525 JSON files and 218 required translation keys checked in both languages |
+| In-game JEI recipe display and casting visuals | Pending client verification |
+
+The server checks exercise both making and using a clay cast with the feature enabled and disabled. They also verify that a reusable helmet-core cast accepts a fluid in the common molten-iron tag at the original cost.
 
 ## Recorded results — 1.21.1-1.0.12, 2026-11-20
 
@@ -36,7 +48,7 @@ Generated server reports are `build/reports/armory-selftest-without-kubejs.md` a
 
 ```powershell
 $env:JAVA_HOME = 'C:\path\to\jdk-21'
-.\gradlew.bat build '-PtinkersNirvanaJar=C:/path/to/TinkersNirvana-1.21.1-1.0.6.jar'
+.\gradlew.bat build '-PtinkersNirvanaJar=C:/path/to/TinkersNirvana-1.21.1-1.0.8.jar'
 ```
 
 This compiles both common and client code and packages runtime/source JARs. It does not launch Minecraft. Optional KubeJS classes are isolated from ordinary startup when KubeJS is absent.
@@ -92,7 +104,7 @@ Model textures must also be collected by the target atlas. Minecraft 1.21's defa
 
 ## 客户端手动验收
 
-客户端与服务端均使用当前构建的护甲运行 JAR 和 **TinkersNirvana 1.21.1-1.0.6**。移除旧版本 JAR 后重新启动。不要把源码 JAR 放进 `mods`。
+客户端与服务端均使用当前构建的护甲运行 JAR 和 **TinkersNirvana 1.21.1-1.0.8**。移除旧版本 JAR 后重新启动。不要把源码 JAR 放进 `mods`。
 
 1. 对照提供的原版截图检查手册：封面打开后左侧深色、右侧五个章节图标；材料页有侧边物品列、基底／护甲板两列、下方夹板与斜体风味文字。整本书和文字应保持清晰，五个章节图标保持不透明，文字使用与匠魂宝典相同的 uniform 字体及悬停色值，没有额外粗体；背景高亮位置与匠魂宝典一致，移开后恢复且文字始终居中；材料目录图标应是木板、燧石、金属锭等材料代表物品，详情侧栏首个图标应与之对应；不应整页显示头盔。检查彩色数值、带下划线的词条与悬停提示。翻页、目录、返回和书本重开后的阅读位置应正常，GUI 缩放后各项仍在书页内。
 2. 创造栏、部件、护甲和工作台不应有紫黑贴图；日志不应再出现 `Missing textures in model conarm:`。在原生模具台选择七种护甲部件模具，检查两个工作台在创造栏、主／副手、第三人称与掉落状态下的旋转和大小，木台侧面及桌腿底部不应缺纹理。到原生部件加工台加工木部件。预览不扣料，取出才按成本扣料，模具保留。

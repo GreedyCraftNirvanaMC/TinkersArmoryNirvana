@@ -6,6 +6,7 @@ import com.gctn.tinkersarmorynirvana.api.ArmoryRegistry;
 import com.gctn.tconstruct.library.TinkerMaterials;
 import com.gctn.tconstruct.smeltery.SmelteryFluids;
 import com.gctn.tconstruct.smeltery.recipe.SmelteryRecipes;
+import com.gctn.tconstruct.smeltery.recipe.SmelteryRecipes.CastingOption;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +21,7 @@ public final class ArmoryCasting {
         if (installed) { throw new IllegalStateException("Casting bindings require a game restart"); }
         FLUIDS.put(ArmoryRegistry.materialId(material), ResourceLocation.parse(fluid).toString());
     }
-    public static void install() {
+    public static synchronized void install() {
         if (installed) { return; } installed = true;
         SmelteryRecipes.initialize();
         for (var entry : ArmoryRegistry.materials().values()) {
@@ -37,7 +38,9 @@ public final class ArmoryCasting {
                 var cast = ArmoryContent.MATERIAL_ITEMS.get("cast_" + item.part).get();
                 var clayCast = ArmoryContent.MATERIAL_ITEMS.get("clay_cast_" + item.part).get();
                 SmelteryRecipes.CASTING.add(SmelteryRecipes.casting(false, stack -> stack.is(cast), fluid, amount, result, false, false));
-                SmelteryRecipes.CASTING.add(SmelteryRecipes.casting(false, stack -> com.gctn.tconstruct.Config.CLAY_CASTS.get() && stack.is(clayCast), fluid, amount, result, true, false));
+                // 让冶炼炉和 JEI 都按服务端的黏土铸模配置筛选配方。
+                SmelteryRecipes.CASTING.add(SmelteryRecipes.casting(false, stack -> stack.is(clayCast), fluid, amount, result, true, false)
+                        .requiring(CastingOption.CLAY_CASTS));
             }
         }
         for (var part : ArmoryContent.PARTS.values()) {
@@ -47,8 +50,9 @@ public final class ArmoryCasting {
                 SmelteryRecipes.CASTING.add(SmelteryRecipes.casting(false, stack -> stack.is(part.get()), SmelteryFluids.get(fluid),
                         fluid.equals("gold") ? 288 : 144, cast, true, true));
             }
-            SmelteryRecipes.CASTING.add(SmelteryRecipes.casting(false, stack -> com.gctn.tconstruct.Config.CLAY_CASTS.get() && stack.is(part.get()),
-                    SmelteryFluids.get("clay"), 288, new ItemStack(ArmoryContent.MATERIAL_ITEMS.get("clay_cast_" + part.get().part).get()), true, true));
+            SmelteryRecipes.CASTING.add(SmelteryRecipes.casting(false, stack -> stack.is(part.get()),
+                    SmelteryFluids.get("clay"), 288, new ItemStack(ArmoryContent.MATERIAL_ITEMS.get("clay_cast_" + part.get().part).get()), true, true)
+                    .requiring(CastingOption.CLAY_CASTS));
         }
     }
 }

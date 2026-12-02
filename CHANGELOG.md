@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.21.1-1.0.13
+
+- Build against TinkersNirvana 1.21.1-1.0.8 and NeoForge 21.1.268. Armor casting accepts the common molten-fluid tags handled by the shared smeltery.
+- Register armor smeltery recipes on the client for JEI and apply the server's clay-casting option to both making and using clay casts.
+
 ## 1.21.1-1.0.12
 
 - Support TinkersNirvana's `tconsnirvana` mod ID starting with 1.21.1-1.0.5. Update recipes, tags, shared models and GUI textures, and KubeJS examples. Build against 1.21.1-1.0.6 by default.
