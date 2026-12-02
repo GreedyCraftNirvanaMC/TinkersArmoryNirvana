@@ -9,7 +9,7 @@
 ```groovy
 dependencies {
     implementation files('libs/TinkersNirvana-1.21.1-1.0.8.jar')
-    implementation files('libs/TinkersArmoryNirvana-1.21.1-1.0.13.jar')
+    implementation files('libs/TinkersArmoryNirvana-1.21.1-1.0.14.jar')
 }
 ```
 
