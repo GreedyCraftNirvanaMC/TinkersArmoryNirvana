@@ -16,7 +16,9 @@ KubeJS is optional. The integration is verified against `kubejs-neoforge:2101.7.
 
 For existing packs, update TinkersNirvana item, fluid and resource references and KubeJS registry IDs from `tconstruct:` to `tconsnirvana:`. The `conarm:` IDs remain valid.
 
-TinkersNirvana includes optional JEI and Jade integrations. The Armory manual and native recipes are available independently. Legacy CraftTweaker/ContentTweaker scripting is replaced by the Java and KubeJS APIs described below. Armor progression is provided by addons through the [extension API](docs/en/EXTENSIONS.md). This mod supplies no experience gain, level curve, level rewards or leveling configuration.
+JEI is optional on the client. With JEI 19.25.0.322 or later, the item list distinguishes armor parts by material and finished armor by its core, plates and trim. Durability, modifiers, progression and accessory contents do not create extra variants. The server does not require JEI. TinkersNirvana also provides optional Jade integration.
+
+The Armory manual and native recipes are available independently. Legacy CraftTweaker/ContentTweaker scripting is replaced by the Java and KubeJS APIs described below. Armor progression is provided by addons through the [extension API](docs/en/EXTENSIONS.md). This mod supplies no experience gain, level curve, level rewards or leveling configuration.
 
 ## Playing
 
@@ -44,7 +46,7 @@ $env:JAVA_HOME = 'C:\path\to\jdk-21'
 .\gradlew.bat build '-PtinkersNirvanaJar=C:/path/to/TinkersNirvana-1.21.1-1.0.8.jar'
 ```
 
-On Linux/macOS use `./gradlew` instead of `gradlew.bat`. No dependency JARs are committed. Gradle resolves NeoForge, mappings and the optional KubeJS compile API. Generated game assets and local game worlds are excluded from version control.
+On Linux/macOS use `./gradlew` instead of `gradlew.bat`. No dependency JARs are committed. Gradle resolves NeoForge, mappings and the compile-time APIs for KubeJS and JEI. Generated game assets and local game worlds are excluded from version control.
 
 See [original UI source mapping](docs/UI_PORT.md) for the source classes and modern API adaptations.
 
