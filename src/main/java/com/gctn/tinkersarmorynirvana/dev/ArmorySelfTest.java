@@ -15,6 +15,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -380,6 +382,7 @@ public final class ArmorySelfTest {
             var restored = (ArmoryStationBlockEntity) net.minecraft.world.level.block.entity.BlockEntity.loadStatic(pos, station.getBlockState(), saved, server.registryAccess());
             check(restored != null && restored.deconstructing() && restored.isEmpty() && ItemStack.isSameItemSameComponents(restored.source(), source), "Pending deconstruction saves the source armor without saving duplicate preview parts");
             station.cancelDeconstruction();
+            deconstructionTransfers(player, station);
             var bag = ArmoryWorkshop.applyModifier(armor("chestplate", "iron"), "travel_sack", 1);
             var storage = new CompoundTag(); var inventories = new CompoundTag(); var contents = new CompoundTag(); contents.put("0", new ItemStack(Items.DIAMOND).save(server.registryAccess())); inventories.put("travel_sack", contents); storage.put("Inventories", inventories); ArmorStorage.write(bag, storage);
             check(!station.canDeconstruct(bag), "Deconstruction rejects armor containing accessory inventory");
@@ -399,6 +402,59 @@ public final class ArmorySelfTest {
             menu.removed(player);
         } finally { level.setBlockAndUpdate(pos, previous); }
     }
+    private void deconstructionTransfers(net.minecraft.server.level.ServerPlayer player, ArmoryStationBlockEntity station) {
+        var inventory = player.getInventory();
+        inventory.clearContent();
+        var menu = new ArmoryMenu(23, inventory, station);
+        var source = armor("helmet", "iron");
+        var core = ArmoryContent.PARTS.get("helmet_core").get().create("iron");
+        for (int button : new int[]{0, Inventory.SLOT_OFFHAND}) {
+            menu.setCarried(source.copy());
+            menu.clicked(0, 0, ClickType.PICKUP, player);
+            menu.clicked(1, button, ClickType.SWAP, player);
+            check(ItemStack.matches(inventory.getItem(button), core) && !station.deconstructing() && !menu.getSlot(0).hasItem()
+                    && station.getItem(0).isEmpty() && station.getItem(1).getCount() == 1 && station.getItem(2).getCount() == 1,
+                    "Swapping a preview to inventory slot " + button + " consumes the armor and leaves exactly two parts");
+            inventory.clearContent(); station.clearContent(); menu.broadcastChanges();
+        }
+
+        menu.setCarried(source.copy());
+        menu.clicked(0, 0, ClickType.PICKUP, player);
+        inventory.setItem(9, core.copy());
+        menu.clicked(7, 0, ClickType.QUICK_MOVE, player);
+        check(ItemStack.matches(inventory.getItem(9), core) && ItemStack.matches(menu.getSlot(1).getItem(), core),
+                "Shift-clicking a matching core cannot merge it into a virtual preview");
+        menu.clicked(4, 0, ClickType.THROW, player);
+        check(station.deconstructing() && station.isEmpty(), "Throwing from an empty preview slot leaves the original armor intact");
+        menu.setCarried(core.copy());
+        menu.clicked(-999, 0, ClickType.QUICK_CRAFT, player);
+        menu.clicked(1, 1, ClickType.QUICK_CRAFT, player);
+        menu.clicked(-999, 2, ClickType.QUICK_CRAFT, player);
+        check(ItemStack.matches(menu.getCarried(), core) && station.deconstructing() && station.isEmpty(),
+                "Dragging a matching core across its preview leaves the cursor and armor intact");
+        menu.setCarried(ItemStack.EMPTY);
+        menu.clicked(0, 0, ClickType.PICKUP, player);
+        check(ItemStack.matches(menu.getCarried(), source) && ItemStack.matches(inventory.getItem(9), core) && station.isEmpty(),
+                "Canceling a preview preserves the original armor and the player's matching core");
+
+        // 两个窗口共享同一工作站。换上相同的护甲后，旧窗口未收到同步前不能取走新原件或部件。
+        menu.clicked(0, 0, ClickType.PICKUP, player);
+        var other = new ArmoryMenu(24, inventory, station);
+        other.clicked(0, 0, ClickType.PICKUP, player);
+        other.clicked(0, 0, ClickType.PICKUP, player);
+        menu.clicked(1, 0, ClickType.SWAP, player);
+        check(inventory.getItem(0).isEmpty() && station.deconstructing(), "Stale swap cannot claim the replacement armor's parts");
+        other.clicked(0, 0, ClickType.PICKUP, player);
+        other.setCarried(armor("boots", "wood"));
+        other.clicked(0, 0, ClickType.PICKUP, player);
+        check(menu.quickMoveStack(player, 0).isEmpty() && ItemStack.matches(station.source(), armor("boots", "wood")),
+                "A stale output cannot return the old helmet in exchange for a new pair of boots");
+        menu.clicked(0, 0, ClickType.QUICK_MOVE, player);
+        check(!station.deconstructing() && station.preview(0).isEmpty() && inventory.items.stream().anyMatch(stack -> stack.is(ArmoryContent.ARMORS.get("boots").get())),
+                "Shift-taking a refreshed original clears its previews and returns the current armor");
+        other.removed(player); menu.removed(player); inventory.clearContent();
+    }
+
     private void nativePartBuilder(net.minecraft.server.level.ServerPlayer player) {
         for (var entry : ArmoryContent.PARTS.entrySet()) {
             String id = "conarm:" + entry.getKey();
