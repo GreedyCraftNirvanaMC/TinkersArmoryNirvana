@@ -26,3 +26,7 @@ Accessory keys are normal Minecraft bindings: **G** for helmet, **H** for chestp
 ## Shared material and smeltery settings
 
 TinkersNirvana owns material-input tags, whether castable materials may be directly crafted, clay-cast availability and its smeltery options. This mod reuses those settings rather than maintaining conflicting copies. Armor material stats, traits and modifier behavior can be edited through Java/KubeJS. Native item and modifier recipes can be changed with datapacks or `ServerEvents.recipes`.
+
+## Armor deconstruction
+
+TinkersNirvana controls deconstruction through `[tools]` in `config/tconsnirvana-common.toml`. When `deconstructTools` is enabled and TinkersToolUpgrade is installed, armor must meet both `deconstructLevelRequirement` and `deconstructXPRequirement` to start deconstruction. Only unspent XP counts. Each threshold defaults to zero, including when the installed TinkersNirvana version lacks that setting. Without TinkersToolUpgrade, both thresholds are ignored.
