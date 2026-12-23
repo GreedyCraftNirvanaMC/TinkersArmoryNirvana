@@ -19,6 +19,7 @@ public class ArmoryMenu extends AbstractContainerMenu {
     private final Inventory inventory;
     private final ContainerData data;
     private ArmoryWorkshop.Plan plan;
+    private ItemStack previewSource = ItemStack.EMPTY;
     private String name = "";
     private int positionedSelection = -1;
     public ArmoryMenu(int id, Inventory inventory) { this(id, inventory, new SimpleContainer(6), null, new SimpleContainerData(4)); }
@@ -30,9 +31,9 @@ public class ArmoryMenu extends AbstractContainerMenu {
         this.input = input; this.station = station; this.inventory = inventory; this.data = data;
         addDataSlots(data);
         addSlot(new Slot(output, 0, 124, 38) {
-            @Override public boolean mayPlace(ItemStack stack) { return station != null ? station.canDeconstruct(stack) : selection() == 0 && emptyInputs() && stack.getItem() instanceof com.gctn.tinkersarmorynirvana.armor.ModularArmorItem && !stack.isDamaged(); }
+            @Override public boolean mayPlace(ItemStack stack) { return !hasItem() && (station != null ? station.canDeconstruct(stack) : selection() == 0 && emptyInputs() && stack.getItem() instanceof com.gctn.tinkersarmorynirvana.armor.ModularArmorItem && !stack.isDamaged()); }
             @Override public int getMaxStackSize() { return 1; }
-            @Override public boolean mayPickup(Player player) { return station == null ? hasItem() : deconstructing() ? !station.source().isEmpty() : plan != null && plan.valid(input) && hasItem(); }
+            @Override public boolean mayPickup(Player player) { return hasItem() && (station == null || previewSource == station.source() && (deconstructing() || plan != null && plan.valid(input))); }
             @Override public void set(ItemStack stack) {
                 if (station != null && !stack.isEmpty() && station.beginDeconstruction(stack)) { refresh(); return; }
                 if (station != null && stack.isEmpty() && deconstructing()) { station.cancelDeconstruction(); }
@@ -65,8 +66,19 @@ public class ArmoryMenu extends AbstractContainerMenu {
                 if (deconstructing() || slot >= ArmoryStationLayout.activeSlots(selection())) { return false; }
                 var required = ArmoryStationLayout.requiredPart(selection(), slot); return required == null || stack.is(required);
             }
+            @Override public boolean mayPickup(Player player) { return hasItem() && (station == null || previewSource == station.source()); }
+            @Override protected void onSwapCraft(int count) {
+                // 数字键和副手交换会直接清空槽位，不调用 remove。先实化部件，再由原版清空已取走的那格。
+                if (station != null && station.deconstructing()) { station.takeDeconstructedParts(); }
+            }
             @Override public ItemStack remove(int count) {
-                if (station != null && station.deconstructing()) { station.takeDeconstructedParts(); refresh(); }
+                if (station != null && station.deconstructing()) {
+                    if (count <= 0 || !hasItem() || previewSource != station.source()) { return ItemStack.EMPTY; }
+                    station.takeDeconstructedParts();
+                    var taken = super.remove(count);
+                    refresh();
+                    return taken;
+                }
                 return super.remove(count);
             }
             @Override public void setChanged() { super.setChanged(); refresh(); }
@@ -101,7 +113,15 @@ public class ArmoryMenu extends AbstractContainerMenu {
     private void refresh() {
         if (station == null || inventory.player.level().isClientSide) { return; }
         data.set(0, station.forge() ? 1 : 0); data.set(1, station.selection()); data.set(2, station.deconstructing() ? 1 : 0); data.set(3, 0);
-        if (station.deconstructing()) { plan = null; output.setItem(0, station.source()); return; }
+        if (previewSource != station.source()) {
+            // 多人共用时，换上材质相同的另一件护甲也会使上一次拖动选中的槽位失效。
+            previewSource = station.source();
+            resetQuickCraft();
+        }
+        if (station.deconstructing()) {
+            // Shift 转移会直接缩减输出栈，不能与方块实体持有的原件共用同一引用。
+            plan = null; output.setItem(0, previewSource.copy()); return;
+        }
         plan = ArmoryWorkshop.plan(input, inventory.player.level(), forge());
         if (plan == null && !forge() && ArmoryWorkshop.plan(input, inventory.player.level(), true) != null) { data.set(3, 1); }
         if (plan == null) { plan = ArmoryWorkshop.rename(input, name); }
@@ -112,9 +132,26 @@ public class ArmoryMenu extends AbstractContainerMenu {
     }
     @Override public void broadcastChanges() { refresh(); updateSlotPositions(); super.broadcastChanges(); }
     @Override public boolean stillValid(Player player) { return station == null || input.stillValid(player); }
+    private boolean canInteract(Player player) {
+        if (!stillValid(player)) { return false; }
+        if (station != null && previewSource != station.source()) { broadcastChanges(); return false; }
+        return true;
+    }
+    @Override public void clicked(int index, int button, ClickType type, Player player) {
+        if (canInteract(player)) { super.clicked(index, button, type, player); }
+    }
     @Override public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) { return slot.index != 0 && !deconstructing() && super.canTakeItemForPickAll(stack, slot); }
+    private boolean moveToInputs(ItemStack stack) {
+        // 原版合并同类栈时会跳过 mayPlace，必须在调用前排除所有预览和当前页面的只读槽。
+        if (deconstructing()) { return false; }
+        if (selection() == ArmoryStationLayout.REPAIR) { return moveItemStackTo(stack, 1, 7, false); }
+        for (int i = 1; i <= ArmoryStationLayout.activeSlots(selection()); i++) {
+            if (getSlot(i).mayPlace(stack)) { return moveItemStackTo(stack, i, i + 1, false); }
+        }
+        return false;
+    }
     @Override public ItemStack quickMoveStack(Player player, int index) {
-        if (index < 0 || index >= slots.size()) { return ItemStack.EMPTY; }
+        if (index < 0 || index >= slots.size() || !canInteract(player)) { return ItemStack.EMPTY; }
         Slot slot = slots.get(index);
         if (!slot.hasItem() || !slot.mayPickup(player)) { return ItemStack.EMPTY; }
         if (station != null && deconstructing() && index > 0 && index < 7) {
@@ -130,7 +167,7 @@ public class ArmoryMenu extends AbstractContainerMenu {
         if (index < 7) {
             if (!moveItemStackTo(raw, 7, 43, true)) { return ItemStack.EMPTY; }
             if (index == 0) { slot.onQuickCraft(raw, original); }
-        } else if (!moveItemStackTo(raw, 1, 7, false)) { return ItemStack.EMPTY; }
+        } else if (!moveToInputs(raw)) { return ItemStack.EMPTY; }
         if (raw.isEmpty()) { slot.setByPlayer(ItemStack.EMPTY); } else { slot.setChanged(); }
         if (raw.getCount() == original.getCount()) { return ItemStack.EMPTY; }
         slot.onTake(player, raw); return original;

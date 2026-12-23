@@ -2,6 +2,8 @@
 package com.gctn.tinkersarmorynirvana.station;
 
 import com.gctn.tinkersarmorynirvana.ArmoryContent;
+import com.gctn.tinkersarmorynirvana.api.ArmorExtensions;
+import com.gctn.tconstruct.TinkersNirvana;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -11,6 +13,12 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.config.ModConfigs;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+import java.util.function.IntSupplier;
 
 public class ArmoryStationBlockEntity extends BaseContainerBlockEntity {
     private NonNullList<ItemStack> items = NonNullList.withSize(6, ItemStack.EMPTY);
@@ -32,12 +40,36 @@ public class ArmoryStationBlockEntity extends BaseContainerBlockEntity {
     public boolean canDeconstruct(ItemStack stack) {
         if (!com.gctn.tconstruct.Config.DECONSTRUCT_TOOLS.get() || selection != 0 || deconstructing() || !isEmpty()
                 || !com.gctn.tinkersarmorynirvana.armor.ArmorData.initialized(stack)
-                || com.gctn.tinkersarmorynirvana.armor.ArmorData.broken(stack) || stack.isDamaged()) { return false; }
+                || com.gctn.tinkersarmorynirvana.armor.ArmorData.broken(stack) || stack.isDamaged()
+                || !UpgradeRequirements.metBy(stack)) { return false; }
         // 分解会丢弃强化；有实际配件库存的护甲必须先取空，避免把玩家的物品一起销毁。
         var inventories = com.gctn.tinkersarmorynirvana.armor.ArmorStorage.read(stack).getCompound("Inventories");
         for (String key : inventories.getAllKeys()) { if (!inventories.getCompound(key).isEmpty()) { return false; } }
         return true;
     }
+
+    private static final class UpgradeRequirements {
+        // 首次检查时匠魂已加载公共配置。保留配置项引用以跟随重载，兼容没有这两个字段的旧版 1.0.8。
+        private static final IntSupplier XP = requirement("tools.deconstructXPRequirement");
+        private static final IntSupplier LEVEL = requirement("tools.deconstructLevelRequirement");
+
+        private static IntSupplier requirement(String path) {
+            for (var config : ModConfigs.getModConfigs(TinkersNirvana.MODID)) {
+                if (config.getType() == ModConfig.Type.COMMON && config.getSpec() instanceof ModConfigSpec spec
+                        && spec.getValues().get(path) instanceof ModConfigSpec.IntValue value) { return value; }
+            }
+            return () -> 0;
+        }
+
+        private static boolean metBy(ItemStack stack) {
+            int xp = XP.getAsInt(), level = LEVEL.getAsInt();
+            if ((xp == 0 && level == 0) || !ModList.get().isLoaded("tinkerstoolupgrade")) { return true; }
+            // 升级后只计算尚未花掉的经验。已装附属但尚未获得进度的护甲按零级、零经验处理。
+            var progress = ArmorExtensions.read(stack, "tinkerstoolupgrade:progression");
+            return (xp == 0 || progress.getLong("Experience") >= xp) && (level == 0 || progress.getInt("Level") >= level);
+        }
+    }
+
     public boolean beginDeconstruction(ItemStack stack) {
         if (!canDeconstruct(stack)) { return false; }
         deconstructing = stack.copyWithCount(1); rebuildPreview(); setChanged(); return true;

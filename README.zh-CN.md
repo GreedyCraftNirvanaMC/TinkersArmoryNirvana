@@ -18,7 +18,9 @@ KubeJS 可选，已针对 `2101.7.2-build.381` 验证。使用时还需安装 Ku
 
 升级已有整合包时，将配方、资源包和 KubeJS 脚本中的匠魂物品、流体、资源和注册表 ID 从 `tconstruct:` 改为 `tconsnirvana:`。原有 `conarm:` ID 继续有效。
 
-TinkersNirvana 提供可选的 JEI 和 Jade 集成。盔甲手册和原生配方可独立使用。旧版 CraftTweaker／ContentTweaker 能力通过 Java API 和 KubeJS 接口承接。护甲升级由附属通过[扩展接口](docs/zh-CN/EXTENSIONS.md)实现；本体不提供经验获取、等级曲线、升级奖励或升级配置。
+客户端可选装 JEI 19.25.0.322 或更高版本。物品列表按材料区分护甲部件，按基底、护甲板和护甲夹板的材料组合区分成品护甲。耐久、强化、升级和配件库存的变化不会产生额外条目。服务端无需安装 JEI。TinkersNirvana 还提供可选的 Jade 集成。
+
+盔甲手册和原生配方可独立使用。旧版 CraftTweaker／ContentTweaker 能力通过 Java API 和 KubeJS 接口承接。护甲升级由附属通过[扩展接口](docs/zh-CN/EXTENSIONS.md)实现；本体不提供经验获取、等级曲线、升级奖励或升级配置。
 
 ## 基本使用
 

@@ -113,8 +113,9 @@ Model textures must also be collected by the target atlas. Minecraft 1.21's defa
 5. `deconstructTools` 开启时，空输入的修复模式可把完好护甲放入右侧槽预览分解。取回原护甲应取消；取一件部件后才完成分解，不能再取回原护甲。预览时关闭重开、保存重载或拆台均不可复制物品。损坏护甲或配件内仍有物品时应拒绝。
 6. G 操作头盔、H 操作胸甲、J 操作护腿的已安装配件，应直接切换能力或打开原版背包／药水腰带。测试存取、快捷栏交换、对应按键关闭、脱装、损坏和重新登录；库存应保留，不得将带库存的护甲套进自身。
 7. 检查实际穿戴和配件模型、锯木／铁砧声音、夜视／缩放／灵魂视野、隐身／缓降开关。脱装、损坏和关闭功能后，只清理本模组自己的效果。测试弹跳、潜浮、高步、冰霜行者及多人同时操作同一工作台的表现。
+8. 客户端安装 JEI 19.25.0.322 后，在中文物品列表搜索“头盔基底”，确认木质和铁质部件分别显示，单独搜索“铁头盔基底”也能找到铁质部件。检查其余六种部件及四种成品护甲的材料变体。同一件护甲受损、强化或装入背包物品后，应仍能匹配原有材料组合。
 
-These are the remaining manual acceptance checks, not claims of automated client verification.
+These checks require a client.
 
 ## Addon API acceptance
 
